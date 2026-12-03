@@ -1,0 +1,1 @@
+Story cover and reading images are stored locally in public/images/. The images are selected by the story number so translated versions of the same story use the same picture. The remaining decorative site images and Google Fonts may still load from their existing online sources.\n
