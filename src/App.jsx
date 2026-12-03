@@ -311,7 +311,7 @@ function AuthScreen({ onLogin }) {
   }
 
   return (
-    <main className="auth-page">
+    <   main className="auth-page">
       <section className="auth-card">
         <a className="brand auth-brand" href="#auth"><span className="brand-icon">S</span><span>story<span>nest</span></span></a>
         <div className="auth-heading">
