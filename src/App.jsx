@@ -1,21 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import stories from "./stories.json";
 
+const baseUrl = import.meta.env.BASE_URL;
 const languages = ["All Languages", "English", "Bisaya", "Tagalog"];
 const categories = ["All Genres", ...new Set(stories.map((story) => story.category))];
 const storyArt = [
-  "/images/01-paper-boat.jpg",
-  "/images/02-mango-sharing.jpg",
-  "/images/03-library-reading.jpg",
-  "/images/04-stargazing.jpg",
-  "/images/05-classroom-helper.jpg",
-  "/images/06-rainy-umbrella.jpg",
-  "/images/07-sewing-button.jpg",
-  "/images/08-rooftop-garden.jpg",
-  "/images/09-art-class.jpg",
-  "/images/10-clockmaker.jpg",
-  "/images/11-school-choir.jpg",
-  "/images/12-storybook.jpg"
+  `${baseUrl}images/01-paper-boat.jpg`,
+  `${baseUrl}images/02-mango-sharing.jpg`,
+  `${baseUrl}images/03-library-reading.jpg`,
+  `${baseUrl}images/04-stargazing.jpg`,
+  `${baseUrl}images/05-classroom-helper.jpg`,
+  `${baseUrl}images/06-rainy-umbrella.jpg`,
+  `${baseUrl}images/07-sewing-button.jpg`,
+  `${baseUrl}images/08-rooftop-garden.jpg`,
+  `${baseUrl}images/09-art-class.jpg`,
+  `${baseUrl}images/10-clockmaker.jpg`,
+  `${baseUrl}images/11-school-choir.jpg`,
+  `${baseUrl}images/12-storybook.jpg`
 ];
 function getStoryImage(story) {
   const match = String(story.id).match(/(\d+)$/);
@@ -27,19 +28,19 @@ function getStoryImage(story) {
 function Header({ darkMode, onToggleTheme, favoriteCount, onLogout, user, currentPage, onNavigate }) {
   return (
     <header className="topbar">
-      <a className="brand" href="/" aria-label="StoryNest home" onClick={(event) => onNavigate("home", event)}>
+      <a className="brand" href={`${baseUrl}#home`} aria-label="StoryNest home" onClick={(event) => onNavigate("home", event)}>
         <span className="brand-icon">S</span>
         <span>story<span>nest</span></span>
       </a>
       <nav className="navigation" aria-label="Main navigation">
-        <a href="/" aria-current={currentPage === "home" ? "page" : undefined} onClick={(event) => onNavigate("home", event)}>Home</a>
-        <a href="/library" aria-current={currentPage === "library" ? "page" : undefined} onClick={(event) => onNavigate("library", event)}>Library</a>
-        <a href="/about" aria-current={currentPage === "about" ? "page" : undefined} onClick={(event) => onNavigate("about", event)}>About</a>
+        <a href={`${baseUrl}#home`} aria-current={currentPage === "home" ? "page" : undefined} onClick={(event) => onNavigate("home", event)}>Home</a>
+        <a href={`${baseUrl}#/library`} aria-current={currentPage === "library" ? "page" : undefined} onClick={(event) => onNavigate("library", event)}>Library</a>
+        <a href={`${baseUrl}#/about`} aria-current={currentPage === "about" ? "page" : undefined} onClick={(event) => onNavigate("about", event)}>About</a>
       </nav>
       <div className="header-actions">
         <span className="welcome-user">Hi, {user?.name?.split(" ")[0]}</span>
         <button className="logout-button" type="button" onClick={onLogout}>Log out</button>
-        <a className="favorite-shortcut" href="/library" title="Your saved stories" onClick={(event) => onNavigate("library", event)}>♡ <span>{favoriteCount}</span></a>
+        <a className="favorite-shortcut" href={`${baseUrl}#/library`} title="Your saved stories" onClick={(event) => onNavigate("library", event)}>♡ <span>{favoriteCount}</span></a>
         <button className="theme-toggle" type="button" onClick={onToggleTheme} aria-label="Toggle color theme">
           {darkMode ? "☀" : "☾"}
         </button>
@@ -248,13 +249,13 @@ function AboutSection() {
 
 function Footer({ onNavigate }) {
   const footerLinks = [
-    { label: "Home", page: "home", href: "/" },
-    { label: "Library", page: "library", href: "/library" },
-    { label: "About", page: "about", href: "/about" }
+    { label: "Home", page: "home", href: `${baseUrl}#home` },
+    { label: "Library", page: "library", href: `${baseUrl}#/library` },
+    { label: "About", page: "about", href: `${baseUrl}#/about` }
   ];
   return (
     <footer className="footer">
-      <a className="brand" href="/" onClick={(event) => onNavigate("home", event)}><span className="brand-icon">S</span><span>story<span>nest</span></span></a>
+      <a className="brand" href={`${baseUrl}#home`} onClick={(event) => onNavigate("home", event)}><span className="brand-icon">S</span><span>story<span>nest</span></span></a>
       <p>A little world made of words.</p>
       <nav>{footerLinks.map((item) => <a key={item.page} href={item.href} onClick={(event) => onNavigate(item.page, event)}>{item.label}</a>)}</nav>
       <small>© {new Date().getFullYear()} StoryNest · Original short-story collection</small>
@@ -344,8 +345,8 @@ function AuthScreen({ onLogin }) {
 }
 export default function App() {
   const pageFromPath = () => {
-    if (window.location.pathname === "/library") return "library";
-    if (window.location.pathname === "/about") return "about";
+    if (window.location.hash === "#/library") return "library";
+    if (window.location.hash === "#/about") return "about";
     return "home";
   };
   const [currentPage, setCurrentPage] = useState(pageFromPath);
@@ -366,14 +367,18 @@ export default function App() {
       setCurrentPage(pageFromPath());
     }
     window.addEventListener("popstate", syncPage);
-    return () => window.removeEventListener("popstate", syncPage);
+    window.addEventListener("hashchange", syncPage);
+    return () => {
+      window.removeEventListener("popstate", syncPage);
+      window.removeEventListener("hashchange", syncPage);
+    };
   }, []);
 
   function navigate(page, event) {
     if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     if (event) event.preventDefault();
-    const path = page === "library" ? "/library" : page === "about" ? "/about" : "/";
-    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    const hash = page === "library" ? "#/library" : page === "about" ? "#/about" : "#home";
+    if (window.location.hash !== hash) window.history.pushState({}, "", `${baseUrl}${hash}`);
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
